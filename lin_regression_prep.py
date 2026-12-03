@@ -59,7 +59,10 @@ def gear_count(t):
 
 def is_manual(t):
     t = str(t).lower()
-    return int("manual" in t and "automated" not in t)
+    if "manual" in t:
+        return 1
+    else: 
+        return 0
 
 df["gear_count"] = df["transmission"].apply(gear_count)
 df["is_manual"] = df["transmission"].apply(is_manual)
@@ -70,6 +73,6 @@ remaining_na = df.isna().sum()
 assert remaining_na.sum() == 0, f"Missing values remain:\n{remaining_na[remaining_na > 0]}"
 assert not df["engine_type"].str.startswith("Horsepower").any()
 
+# save
 df.to_csv(OUTPUT, index=False)
 print(f"Saved {OUTPUT}: {df.shape[0]} rows x {df.shape[1]} columns")
-print("Columns:", list(df.columns))
