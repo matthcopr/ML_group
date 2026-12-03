@@ -1,0 +1,69 @@
+"""
+Usage:
+    python lin_regression_prep.py [input_csv] [output_csv]
+"""
+import re
+import sys
+import pandas as pd
+
+INPUT = sys.argv[1] if len(sys.argv) > 1 else "./data/cleaned_cars_data_1.csv"
+OUTPUT = sys.argv[2] if len(sys.argv) > 2 else "./data/cleaned_cars_data_lin_regression.csv"
+
+df = pd.read_csv(INPUT)
+
+# strip whitespace
+for col in df.columns:
+    if not pd.api.types.is_numeric_dtype(df[col]):
+        df[col] = df[col].str.strip()
+
+# drop epa_fe_score
+df = df.drop(columns=["epa_fe_score"])
+
+# width remove "in" from end
+WIDTH = "overall width without mirrors"
+df[WIDTH] = pd.to_numeric(df[WIDTH].str.replace("in.", "", regex=False).str.strip(), errors="coerce")
+df = df.rename(columns={WIDTH: "width"})
+
+# fill missing values with the column mean
+for col in ["nhtsa_recalls", "nhtsa_complaints", "epa_displacement_l", "width"]:
+    df[col] = df[col].fillna(df[col].mean())
+
+# fix engine_type rows where horsepower text landed in the column.
+bad_engine = df["engine_type"].str.startswith("Horsepower", na=False)
+df.loc[bad_engine, "engine_type"] = "Fuel cell electric"
+
+# drop ID / free-text columns and car model
+df = df.drop(columns=[
+    "url",
+    "car full name",
+    "full description",
+    "GPT-2 summarization",
+    "keywords",
+    "strengths",
+    "weaknesses",
+    "car model",
+])
+
+# split transmission into gear count + manual/automatic
+def gear_count(t):
+    m = re.match(r"(\d+)-speed", str(t))
+    if m:
+        return int(m.group(1))
+    return 0
+
+def is_manual(t):
+    t = str(t).lower()
+    return int("manual" in t and "automated" not in t)
+
+df["gear_count"] = df["transmission"].apply(gear_count)
+df["is_manual"] = df["transmission"].apply(is_manual)
+df = df.drop(columns=["transmission"])
+
+# checks
+remaining_na = df.isna().sum()
+assert remaining_na.sum() == 0, f"Missing values remain:\n{remaining_na[remaining_na > 0]}"
+assert not df["engine_type"].str.startswith("Horsepower").any()
+
+df.to_csv(OUTPUT, index=False)
+print(f"Saved {OUTPUT}: {df.shape[0]} rows x {df.shape[1]} columns")
+print("Columns:", list(df.columns))
