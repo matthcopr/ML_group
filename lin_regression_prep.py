@@ -46,7 +46,9 @@ df = df.drop(columns=[
     "strengths",
     "weaknesses",
     "car model",
-    "epa_fe_score"
+    "epa_fe_score",
+    "word count for  GPT-2 Summarization",
+    "word count for full description"
 ])
 
 # split transmission into gear count + manual/automatic
