@@ -1,20 +1,26 @@
 """
-Usage:
-    python lin_regression_prep.py [input_csv] [output_csv]
+Usage (paths default relative to the repo root, not the current directory):
+    python scripts/lin_regression_prep.py [input_csv] [output_csv]
+
+Default input:  data/intermediate/cleaned_cars_data_1.csv
+Default output: data/processed/modeling.csv
 """
 import re
 import sys
+from pathlib import Path
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
 
 if len(sys.argv) > 1:
     INPUT = sys.argv[1]
 else:
-    INPUT = "./data/cleaned_cars_data_1.csv"
+    INPUT = ROOT / "data" / "intermediate" / "cleaned_cars_data_1.csv"
 
 if len(sys.argv) > 2:
     OUTPUT = sys.argv[2]
 else:
-    OUTPUT = "./data/cleaned_cars_data_lin_regression.csv"
+    OUTPUT = ROOT / "data" / "processed" / "modeling.csv"
 
 df = pd.read_csv(INPUT)
 
